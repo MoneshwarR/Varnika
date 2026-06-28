@@ -3,21 +3,24 @@ const path = require('path');
 
 const pages = [
   { dir: 'uv-dtf-printing-chennai', title: 'UV DTF Printing', desc: 'Bottles, mugs, gifts.' },
-  { dir: 'dtf-printing-chennai', title: 'DTF Printing', desc: 'T-shirts, uniforms.' },
+  { dir: 'dtf-printing-chennai', title: 'DTF Printing', desc: 'T-shirts, uniforms.', videoBg: '/dtf-printing-bg.mp4' },
   { dir: 'laser-engraving-chennai', title: 'Laser Engraving', desc: 'Wood, metal, acrylic.' },
   { dir: 'laser-cutting-chennai', title: 'Laser Cutting', desc: 'Name boards, signage.' },
-  { dir: 'lanyard-printing-chennai', title: 'Lanyard Printing', desc: 'Corporate and events.' },
+  { dir: 'lanyard-printing-chennai', title: 'Lanyard Printing', desc: 'Corporate and events.', videoBg: '/lanyard-printing-bg.mp4' },
   { dir: 'id-card-printing-chennai', title: 'ID Card Printing', desc: 'Schools and companies.' },
   { dir: 'corporate-gift-branding-chennai', title: 'Corporate Gift Branding', desc: 'End-to-end personalization.' }
 ];
 
-const template = (title, desc) => `<!DOCTYPE html>
+const template = (page) => {
+  const { title, desc, videoBg } = page;
+  return `<!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>${title} | Varnika Chennai</title>
     <meta name="description" content="${title} services in Chennai by Varnika. ${desc}" />
+    <link rel="icon" type="image/png" href="/logo.png" />
     <link rel="stylesheet" href="/styles/main.css" />
   </head>
   <body>
@@ -40,10 +43,14 @@ const template = (title, desc) => `<!DOCTYPE html>
       </div>
     </header>
 
-    <section class="py-5 service-hero">
+    <section class="py-5 service-hero${videoBg ? ' has-video' : ''}">
+      ${videoBg ? `
+      <div class="hero-video-wrapper">
+        <video src="${videoBg}" autoplay loop muted playsinline></video>
+      </div>` : ''}
       <div class="container text-center">
         <h1 class="section-title mb-2">${title}</h1>
-        <p class="text-muted service-hero-subtitle">${desc}</p>
+        <p class="${videoBg ? '' : 'text-muted '}service-hero-subtitle">${desc}</p>
         <div class="mt-4">
           <a href="/#contact?service=${encodeURIComponent(title)}" class="btn btn-primary">Request Quote</a>
         </div>
@@ -86,13 +93,14 @@ const template = (title, desc) => `<!DOCTYPE html>
     </div>
   </body>
 </html>`;
+};
 
 pages.forEach(page => {
   const dirPath = path.join(__dirname, page.dir);
   if (!fs.existsSync(dirPath)) {
     fs.mkdirSync(dirPath);
   }
-  fs.writeFileSync(path.join(dirPath, 'index.html'), template(page.title, page.desc));
+  fs.writeFileSync(path.join(dirPath, 'index.html'), template(page));
 });
 
 console.log('Pages generated successfully!');
