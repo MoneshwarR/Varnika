@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — Varnika Quotations</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ========= RESET & BASE ========= */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:        #0f1117;
+      --surface:   #1a1d27;
+      --surface2:  #22263a;
+      --border:    rgba(255,255,255,0.08);
+      --primary:   #3b82f6;
+      --primary-h: #2563eb;
+      --green:     #10b981;
+      --amber:     #f59e0b;
+      --red:       #ef4444;
+      --muted:     #6b7280;
+      --text:      #e2e8f0;
+      --text-dim:  #94a3b8;
+      --radius:    12px;
+      --font:      'Inter', sans-serif;
+    }
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: var(--font); cursor: pointer; }
+
+    /* ========= LOGIN SCREEN ========= */
+    #login-screen {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 2rem;
+      background: radial-gradient(ellipse at 50% 0%, rgba(59,130,246,0.15) 0%, transparent 70%);
+    }
+    .login-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2.5rem 2rem;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.5);
+    }
+    .login-logo {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    .login-logo h1 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .login-logo p { color: var(--text-dim); font-size: 0.85rem; margin-top: 4px; }
+    .form-group { margin-bottom: 1.25rem; }
+    .form-group label { display: block; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 6px; }
+    .form-group input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 0.95rem;
+      padding: 0.75rem 1rem;
+      transition: border-color 0.2s;
+    }
+    .form-group input:focus { outline: none; border-color: var(--primary); }
+    .btn-login {
+      width: 100%;
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 0.85rem;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+    .btn-login:hover { opacity: 0.9; transform: translateY(-1px); }
+    #login-error { color: var(--red); font-size: 0.82rem; text-align: center; margin-top: 0.75rem; display: none; }
+
+    /* ========= APP SHELL (hidden until logged in) ========= */
+    #app { display: none; flex-direction: column; min-height: 100vh; }
+    #app.visible { display: flex; }
+
+    /* ---- Topbar ---- */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .topbar-brand {
+      font-size: 1.1rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .topbar-right { display: flex; align-items: center; gap: 1rem; }
+    .topbar-right span { color: var(--text-dim); font-size: 0.85rem; }
+    .btn-logout {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      border-radius: 8px;
+      padding: 0.4rem 1rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: background 0.2s, color 0.2s;
+    }
+    .btn-logout:hover { background: rgba(239,68,68,0.12); color: var(--red); border-color: rgba(239,68,68,0.3); }
+
+    /* ---- Main content ---- */
+    .main {
+      flex: 1;
+      padding: 2rem;
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* ---- Stats Row ---- */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .stat-icon {
+      width: 48px; height: 48px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .stat-icon.green  { background: rgba(16,185,129,0.12); }
+    .stat-icon.amber  { background: rgba(245,158,11,0.12); }
+    .stat-icon.blue   { background: rgba(59,130,246,0.12); }
+    .stat-icon svg { width: 22px; height: 22px; }
+    .stat-text p { font-size: 0.78rem; color: var(--text-dim); font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; }
+    .stat-text h3 { font-size: 2rem; font-weight: 800; line-height: 1; margin-top: 2px; }
+    .stat-text h3.green { color: var(--green); }
+    .stat-text h3.amber { color: var(--amber); }
+    .stat-text h3.blue  { color: var(--primary); }
+
+    /* ---- Tabs ---- */
+    .tabs-header {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.5rem;
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-dim);
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 0.75rem 1.25rem;
+      border-bottom: 2px solid transparent;
+      transition: color 0.2s, border-color 0.2s;
+      position: relative;
+      bottom: -1px;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+    .tab-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      border-radius: 10px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0 5px;
+      margin-left: 6px;
+    }
+    .tab-badge.green { background: rgba(16,185,129,0.15); color: var(--green); }
+    .tab-badge.amber { background: rgba(245,158,11,0.15); color: var(--amber); }
+    .tab-badge.muted { background: rgba(107,114,128,0.15); color: var(--muted); }
+
+    /* ---- Toolbar ---- */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+    .search-box {
+      flex: 1;
+      min-width: 200px;
+      position: relative;
+    }
+    .search-box svg {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px; height: 16px;
+      stroke: var(--muted);
+      pointer-events: none;
+    }
+    .search-box input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 0.88rem;
+      padding: 0.6rem 0.75rem 0.6rem 2.5rem;
+    }
+    .search-box input:focus { outline: none; border-color: var(--primary); }
+    .filter-select {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-dim);
+      font-family: var(--font);
+      font-size: 0.88rem;
+      padding: 0.6rem 0.9rem;
+    }
+    .filter-select:focus { outline: none; }
+    .btn-add {
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 0.6rem 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+    .btn-add:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-add svg { width: 16px; height: 16px; stroke: #fff; }
+
+    /* ---- Quotation Table ---- */
+    .table-wrapper {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .quote-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .quote-table thead th {
+      background: var(--surface2);
+      padding: 0.9rem 1rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+      text-align: left;
+      white-space: nowrap;
+    }
+    .quote-table tbody tr {
+      border-top: 1px solid var(--border);
+      transition: background 0.15s;
+    }
+    .quote-table tbody tr:hover { background: rgba(255,255,255,0.03); }
+    .quote-table td {
+      padding: 1rem;
+      font-size: 0.88rem;
+      vertical-align: middle;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 50px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .badge.new     { background: rgba(16,185,129,0.12); color: var(--green); border: 1px solid rgba(16,185,129,0.25); }
+    .badge.pending { background: rgba(245,158,11,0.12); color: var(--amber); border: 1px solid rgba(245,158,11,0.25); }
+    .badge.done    { background: rgba(107,114,128,0.12); color: var(--muted); border: 1px solid rgba(107,114,128,0.25); }
+    .badge.rejected{ background: rgba(239,68,68,0.12);  color: var(--red);   border: 1px solid rgba(239,68,68,0.25); }
+
+    /* Name cell */
+    .name-cell strong { display: block; font-weight: 600; }
+    .name-cell span { font-size: 0.78rem; color: var(--text-dim); margin-top: 2px; display: block; }
+
+    /* Action buttons */
+    .action-btns { display: flex; gap: 6px; }
+    .btn-action {
+      border: none;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      transition: opacity 0.2s;
+    }
+    .btn-action:hover { opacity: 0.8; }
+    .btn-action.view   { background: rgba(59,130,246,0.15); color: var(--primary); }
+    .btn-action.mark   { background: rgba(245,158,11,0.15); color: var(--amber); }
+    .btn-action.done   { background: rgba(16,185,129,0.15); color: var(--green); }
+    .btn-action.delete { background: rgba(239,68,68,0.12);  color: var(--red); }
+
+    /* Empty state */
+    .empty-state {
+      padding: 4rem 2rem;
+      text-align: center;
+      color: var(--text-dim);
+    }
+    .empty-state svg { width: 48px; height: 48px; stroke: var(--border); margin: 0 auto 1rem; display: block; }
+    .empty-state p { font-size: 0.9rem; }
+
+    /* ========= MODAL ========= */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 40px 80px rgba(0,0,0,0.6);
+      animation: modal-in 0.25s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    @keyframes modal-in {
+      from { opacity: 0; transform: scale(0.9) translateY(20px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.5rem 1.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-header h2 { font-size: 1.1rem; font-weight: 700; }
+    .btn-close {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      width: 32px; height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+    }
+    .btn-close:hover { background: var(--surface2); color: var(--text); }
+    .btn-close svg { width: 18px; height: 18px; }
+    .modal-body { padding: 1.75rem; }
+    .modal-field { margin-bottom: 1rem; }
+    .modal-field label { display: block; font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-dim); margin-bottom: 5px; }
+    .modal-field input,
+    .modal-field select,
+    .modal-field textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 0.9rem;
+      padding: 0.65rem 0.9rem;
+      transition: border-color 0.2s;
+    }
+    .modal-field textarea { resize: vertical; min-height: 80px; }
+    .modal-field input:focus,
+    .modal-field select:focus,
+    .modal-field textarea:focus { outline: none; border-color: var(--primary); }
+    .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; }
+    .modal-footer {
+      display: flex;
+      gap: 0.75rem;
+      justify-content: flex-end;
+      padding: 1.25rem 1.75rem;
+      border-top: 1px solid var(--border);
+    }
+    .btn-cancel {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 0.65rem 1.3rem;
+      transition: background 0.2s;
+    }
+    .btn-cancel:hover { background: var(--surface2); }
+    .btn-save {
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 0.65rem 1.5rem;
+      transition: opacity 0.2s;
+    }
+    .btn-save:hover { opacity: 0.9; }
+
+    /* ---- Detail modal view ---- */
+    .detail-row { display: flex; gap: 0.5rem; margin-bottom: 0.75rem; align-items: baseline; }
+    .detail-row dt { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-dim); min-width: 110px; }
+    .detail-row dd { font-size: 0.9rem; }
+
+    /* ---- Timeline / status badge in detail ---- */
+    .status-row { display: flex; gap: 0.5rem; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; }
+    .btn-status {
+      border: 1px solid var(--border);
+      background: transparent;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      transition: all 0.2s;
+    }
+    .btn-status.active-new     { background: rgba(16,185,129,0.15); color: var(--green); border-color: rgba(16,185,129,0.3); }
+    .btn-status.active-pending { background: rgba(245,158,11,0.15); color: var(--amber); border-color: rgba(245,158,11,0.3); }
+    .btn-status.active-done    { background: rgba(107,114,128,0.15); color: var(--muted); border-color: rgba(107,114,128,0.3); }
+    .btn-status.active-rejected{ background: rgba(239,68,68,0.12);  color: var(--red);   border-color: rgba(239,68,68,0.3); }
+    .btn-status:not([class*="active"]):hover { background: var(--surface2); color: var(--text); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 0.7rem 1.5rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      opacity: 0;
+      transition: opacity 0.25s, transform 0.25s;
+      z-index: 9999;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Responsive */
+    @media (max-width: 700px) {
+      .stats-row { grid-template-columns: 1fr; }
+      .modal-grid { grid-template-columns: 1fr; }
+      .topbar { padding: 0 1rem; }
+      .main { padding: 1rem; }
+      .quote-table td, .quote-table th { padding: 0.65rem 0.6rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===================== LOGIN ===================== -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <h1>VARNIKA</h1>
+      <p>Admin Dashboard</p>
+    </div>
+    <div class="form-group">
+      <label for="pw-input">Password</label>
+      <input type="password" id="pw-input" placeholder="Enter admin password" autocomplete="current-password" />
+    </div>
+    <button class="btn-login" id="login-btn">Sign In</button>
+    <p id="login-error">Incorrect password. Try again.</p>
+  </div>
+</div>
+
+<!-- ===================== APP ===================== -->
+<div id="app">
+  <!-- Topbar -->
+  <header class="topbar">
+    <span class="topbar-brand">VARNIKA Admin</span>
+    <div class="topbar-right">
+      <span>Quotations Manager</span>
+      <button class="btn-logout" id="logout-btn">Sign Out</button>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="main">
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon green">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="M12 6v6l4 2"/></svg>
+        </div>
+        <div class="stat-text">
+          <p>New</p>
+          <h3 class="green" id="stat-new">0</h3>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon amber">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </div>
+        <div class="stat-text">
+          <p>Pending</p>
+          <h3 class="amber" id="stat-pending">0</h3>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon blue">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <div class="stat-text">
+          <p>Completed</p>
+          <h3 class="blue" id="stat-done">0</h3>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs-header">
+      <button class="tab-btn active" data-tab="new">
+        New <span class="tab-badge green" id="badge-new">0</span>
+      </button>
+      <button class="tab-btn" data-tab="pending">
+        Pending <span class="tab-badge amber" id="badge-pending">0</span>
+      </button>
+      <button class="tab-btn" data-tab="done">
+        Past <span class="tab-badge muted" id="badge-done">0</span>
+      </button>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <div class="search-box">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="search-input" placeholder="Search by name, phone, or service…" />
+      </div>
+      <select class="filter-select" id="service-filter">
+        <option value="">All Services</option>
+        <option value="UV DTF Printing">UV DTF Printing</option>
+        <option value="DTF Printing">DTF Printing</option>
+        <option value="Laser Engraving">Laser Engraving</option>
+        <option value="Laser Cutting">Laser Cutting</option>
+        <option value="Lanyard Printing">Lanyard Printing</option>
+        <option value="ID Card Printing">ID Card Printing</option>
+        <option value="Corporate Gift Branding">Corporate Gift Branding</option>
+        <option value="Other">Other</option>
+      </select>
+      <button class="btn-add" id="add-quote-btn">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add Quote
+      </button>
+    </div>
+
+    <!-- Table -->
+    <div class="table-wrapper">
+      <table class="quote-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Customer</th>
+            <th>Service</th>
+            <th>Qty</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="quotes-tbody"></tbody>
+      </table>
+      <div class="empty-state" id="empty-state" style="display:none">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        <p>No quotations in this category.</p>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ===================== ADD / EDIT MODAL ===================== -->
+<div class="modal-overlay" id="edit-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modal-title">New Quotation</h2>
+      <button class="btn-close" id="modal-close-btn">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-grid">
+        <div class="modal-field">
+          <label>Customer Name *</label>
+          <input type="text" id="f-name" placeholder="Ravi Kumar" />
+        </div>
+        <div class="modal-field">
+          <label>Phone *</label>
+          <input type="tel" id="f-phone" placeholder="98765 43210" />
+        </div>
+      </div>
+      <div class="modal-field">
+        <label>Email</label>
+        <input type="email" id="f-email" placeholder="ravi@example.com" />
+      </div>
+      <div class="modal-grid">
+        <div class="modal-field">
+          <label>Service *</label>
+          <select id="f-service">
+            <option value="">Select service</option>
+            <option>UV DTF Printing</option>
+            <option>DTF Printing</option>
+            <option>Laser Engraving</option>
+            <option>Laser Cutting</option>
+            <option>Lanyard Printing</option>
+            <option>ID Card Printing</option>
+            <option>Corporate Gift Branding</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="modal-field">
+          <label>Quantity</label>
+          <input type="number" id="f-qty" placeholder="100" min="1" />
+        </div>
+      </div>
+      <div class="modal-field">
+        <label>Requirements / Notes</label>
+        <textarea id="f-notes" placeholder="Describe the product, artwork, deadline, etc."></textarea>
+      </div>
+      <div class="modal-field">
+        <label>Status</label>
+        <select id="f-status">
+          <option value="new">New</option>
+          <option value="pending">Pending</option>
+          <option value="done">Completed</option>
+          <option value="rejected">Rejected</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" id="modal-cancel-btn">Cancel</button>
+      <button class="btn-save" id="modal-save-btn">Save Quotation</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== DETAIL MODAL ===================== -->
+<div class="modal-overlay" id="detail-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Quotation Detail</h2>
+      <button class="btn-close" id="detail-close-btn">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="detail-body"></div>
+    <div class="modal-footer" id="detail-footer"></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ===================== CONFIG =====================
+const ADMIN_PASSWORD = 'varnika2026'; // Change this!
+const STORAGE_KEY    = 'varnika_quotes';
+
+// ===================== STATE =====================
+let quotes     = [];
+let activeTab  = 'new';
+let editingId  = null;
+
+// ===================== AUTH =====================
+const loginScreen = document.getElementById('login-screen');
+const appEl       = document.getElementById('app');
+
+function checkSession() {
+  if (sessionStorage.getItem('admin_auth') === '1') showApp();
+}
+
+document.getElementById('login-btn').addEventListener('click', login);
+document.getElementById('pw-input').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+
+function login() {
+  const pw = document.getElementById('pw-input').value;
+  if (pw === ADMIN_PASSWORD) {
+    sessionStorage.setItem('admin_auth', '1');
+    showApp();
+  } else {
+    document.getElementById('login-error').style.display = 'block';
+  }
+}
+
+function showApp() {
+  loginScreen.style.display = 'none';
+  appEl.classList.add('visible');
+  loadQuotes();
+  render();
+}
+
+document.getElementById('logout-btn').addEventListener('click', () => {
+  sessionStorage.removeItem('admin_auth');
+  location.reload();
+});
+
+// ===================== STORAGE =====================
+function loadQuotes() {
+  try { quotes = JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+  catch { quotes = []; }
+
+  // Seed demo data if empty
+  if (quotes.length === 0) {
+    quotes = [
+      { id: uid(), name: 'Ravi Kumar', phone: '9876543210', email: 'ravi@example.com', service: 'UV DTF Printing', qty: 200, notes: 'Custom bottle stickers for a corporate event on 2 July.', status: 'new',     date: today(-1) },
+      { id: uid(), name: 'Pooja Sharma', phone: '9123456780', email: '', service: 'DTF Printing', qty: 500, notes: 'Uniform T-shirts with company logo. Navy blue XL size.', status: 'new',     date: today(-2) },
+      { id: uid(), name: 'Ganesh Prabhu', phone: '9500112233', email: 'ganesh@corp.in', service: 'Laser Engraving', qty: 50,  notes: 'Metal name plates for office cabins.', status: 'pending', date: today(-5) },
+      { id: uid(), name: 'HCL Procurement', phone: '04446551979', email: 'proc@hcl.com', service: 'ID Card Printing', qty: 1000, notes: 'Annual ID card renewal. Same design as last year.', status: 'pending', date: today(-8) },
+      { id: uid(), name: 'Milton India', phone: '9444321000', email: '', service: 'Laser Cutting', qty: 30, notes: 'Acrylic signboards for retail counters.', status: 'done',    date: today(-15) },
+      { id: uid(), name: 'Sparkle Events', phone: '9600111222', email: 'events@sparkle.in', service: 'Lanyard Printing', qty: 300, notes: 'Event lanyards with clip for an IT conference.', status: 'done',    date: today(-20) },
+    ];
+    save();
+  }
+}
+
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(quotes));
+}
+
+// ===================== HELPERS =====================
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function today(offsetDays = 0) {
+  const d = new Date();
+  d.setDate(d.getDate() + offsetDays);
+  return d.toISOString().slice(0, 10);
+}
+function fmtDate(str) {
+  if (!str) return '—';
+  const [y, m, d] = str.split('-');
+  return `${d}/${m}/${y}`;
+}
+
+// ===================== RENDER =====================
+function render() {
+  updateStats();
+  updateBadges();
+  renderTable();
+}
+
+function updateStats() {
+  document.getElementById('stat-new').textContent     = quotes.filter(q => q.status === 'new').length;
+  document.getElementById('stat-pending').textContent = quotes.filter(q => q.status === 'pending').length;
+  document.getElementById('stat-done').textContent    = quotes.filter(q => q.status === 'done').length;
+}
+
+function updateBadges() {
+  document.getElementById('badge-new').textContent     = quotes.filter(q => q.status === 'new').length;
+  document.getElementById('badge-pending').textContent = quotes.filter(q => q.status === 'pending').length;
+  document.getElementById('badge-done').textContent    = quotes.filter(q => q.status === 'done' || q.status === 'rejected').length;
+}
+
+function filteredQuotes() {
+  const search  = document.getElementById('search-input').value.toLowerCase();
+  const service = document.getElementById('service-filter').value;
+
+  return quotes.filter(q => {
+    const matchTab = activeTab === 'done'
+      ? (q.status === 'done' || q.status === 'rejected')
+      : q.status === activeTab;
+
+    const matchSearch = !search ||
+      q.name.toLowerCase().includes(search) ||
+      q.phone.includes(search) ||
+      q.service.toLowerCase().includes(search);
+
+    const matchService = !service || q.service === service;
+
+    return matchTab && matchSearch && matchService;
+  });
+}
+
+function renderTable() {
+  const tbody = document.getElementById('quotes-tbody');
+  const empty = document.getElementById('empty-state');
+  const rows  = filteredQuotes();
+
+  if (rows.length === 0) {
+    tbody.innerHTML = '';
+    empty.style.display = '';
+    return;
+  }
+  empty.style.display = 'none';
+
+  tbody.innerHTML = rows.map((q, i) => `
+    <tr>
+      <td style="color:var(--text-dim);font-size:0.75rem">${String(i + 1).padStart(2, '0')}</td>
+      <td class="name-cell">
+        <strong>${esc(q.name)}</strong>
+        <span>${esc(q.phone)}</span>
+      </td>
+      <td>${esc(q.service)}</td>
+      <td>${q.qty || '—'}</td>
+      <td style="color:var(--text-dim)">${fmtDate(q.date)}</td>
+      <td><span class="badge ${q.status}">${q.status}</span></td>
+      <td>
+        <div class="action-btns">
+          <button class="btn-action view"   onclick="openDetail('${q.id}')">View</button>
+          <button class="btn-action view"   onclick="openEdit('${q.id}')">Edit</button>
+          ${q.status === 'new'     ? `<button class="btn-action mark"   onclick="setStatus('${q.id}','pending')">→ Pending</button>` : ''}
+          ${q.status === 'pending' ? `<button class="btn-action done"   onclick="setStatus('${q.id}','done')">✓ Done</button>` : ''}
+          <button class="btn-action delete" onclick="deleteQuote('${q.id}')">Delete</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function esc(str = '') {
+  return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+// ===================== TABS =====================
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeTab = btn.dataset.tab;
+    renderTable();
+  });
+});
+
+// ===================== SEARCH / FILTER =====================
+document.getElementById('search-input').addEventListener('input', renderTable);
+document.getElementById('service-filter').addEventListener('change', renderTable);
+
+// ===================== ACTIONS =====================
+function setStatus(id, status) {
+  const q = quotes.find(q => q.id === id);
+  if (!q) return;
+  q.status = status;
+  save();
+  render();
+  toast(`Moved to ${status}`);
+}
+
+function deleteQuote(id) {
+  if (!confirm('Delete this quotation?')) return;
+  quotes = quotes.filter(q => q.id !== id);
+  save();
+  render();
+  toast('Quotation deleted');
+}
+
+// ===================== ADD / EDIT MODAL =====================
+const editModal = document.getElementById('edit-modal');
+
+document.getElementById('add-quote-btn').addEventListener('click', () => openEdit(null));
+document.getElementById('modal-close-btn').addEventListener('click', closeEditModal);
+document.getElementById('modal-cancel-btn').addEventListener('click', closeEditModal);
+editModal.addEventListener('click', e => { if (e.target === editModal) closeEditModal(); });
+
+function openEdit(id) {
+  editingId = id;
+  const q = id ? quotes.find(q => q.id === id) : null;
+  document.getElementById('modal-title').textContent = q ? 'Edit Quotation' : 'New Quotation';
+  document.getElementById('f-name').value    = q?.name    || '';
+  document.getElementById('f-phone').value   = q?.phone   || '';
+  document.getElementById('f-email').value   = q?.email   || '';
+  document.getElementById('f-service').value = q?.service || '';
+  document.getElementById('f-qty').value     = q?.qty     || '';
+  document.getElementById('f-notes').value   = q?.notes   || '';
+  document.getElementById('f-status').value  = q?.status  || 'new';
+  editModal.classList.add('open');
+}
+
+function closeEditModal() { editModal.classList.remove('open'); }
+
+document.getElementById('modal-save-btn').addEventListener('click', () => {
+  const name    = document.getElementById('f-name').value.trim();
+  const phone   = document.getElementById('f-phone').value.trim();
+  const service = document.getElementById('f-service').value;
+  if (!name || !phone || !service) {
+    alert('Please fill in Name, Phone and Service.');
+    return;
+  }
+  const data = {
+    name, phone,
+    email:   document.getElementById('f-email').value.trim(),
+    service,
+    qty:     parseInt(document.getElementById('f-qty').value) || 0,
+    notes:   document.getElementById('f-notes').value.trim(),
+    status:  document.getElementById('f-status').value,
+    date:    today(),
+  };
+  if (editingId) {
+    const i = quotes.findIndex(q => q.id === editingId);
+    if (i > -1) quotes[i] = { ...quotes[i], ...data };
+  } else {
+    quotes.unshift({ id: uid(), ...data });
+  }
+  save();
+  render();
+  closeEditModal();
+  toast(editingId ? 'Quotation updated' : 'Quotation added');
+});
+
+// ===================== DETAIL MODAL =====================
+const detailModal = document.getElementById('detail-modal');
+document.getElementById('detail-close-btn').addEventListener('click', () => detailModal.classList.remove('open'));
+detailModal.addEventListener('click', e => { if (e.target === detailModal) detailModal.classList.remove('open'); });
+
+function openDetail(id) {
+  const q = quotes.find(q => q.id === id);
+  if (!q) return;
+
+  const statusOptions = ['new','pending','done','rejected'];
+  const statusHtml = statusOptions.map(s => `
+    <button class="btn-status ${q.status === s ? 'active-'+s : ''}"
+      onclick="setStatus('${q.id}','${s}');openDetail('${q.id}')">${s.charAt(0).toUpperCase()+s.slice(1)}</button>
+  `).join('');
+
+  document.getElementById('detail-body').innerHTML = `
+    <div class="status-row">${statusHtml}</div>
+    <dl>
+      <div class="detail-row"><dt>Name</dt><dd>${esc(q.name)}</dd></div>
+      <div class="detail-row"><dt>Phone</dt><dd><a href="tel:${esc(q.phone)}" style="color:var(--primary)">${esc(q.phone)}</a></dd></div>
+      <div class="detail-row"><dt>Email</dt><dd>${q.email ? `<a href="mailto:${esc(q.email)}" style="color:var(--primary)">${esc(q.email)}</a>` : '—'}</dd></div>
+      <div class="detail-row"><dt>Service</dt><dd>${esc(q.service)}</dd></div>
+      <div class="detail-row"><dt>Quantity</dt><dd>${q.qty || '—'}</dd></div>
+      <div class="detail-row"><dt>Date</dt><dd>${fmtDate(q.date)}</dd></div>
+      <div class="detail-row" style="align-items:flex-start"><dt>Notes</dt><dd style="white-space:pre-wrap">${esc(q.notes) || '—'}</dd></div>
+    </dl>
+  `;
+
+  document.getElementById('detail-footer').innerHTML = `
+    <a href="https://wa.me/91${q.phone.replace(/\D/g,'')}?text=Hi%20${encodeURIComponent(q.name)}%2C%20we%20received%20your%20quote%20request%20for%20${encodeURIComponent(q.service)}.%20Let%20us%20discuss%20further."
+       target="_blank" class="btn-save" style="text-decoration:none">
+       WhatsApp Customer
+    </a>
+    <button class="btn-cancel" onclick="document.getElementById('detail-modal').classList.remove('open');openEdit('${q.id}')">Edit</button>
+  `;
+
+  detailModal.classList.add('open');
+}
+
+// ===================== TOAST =====================
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+// ===================== INIT =====================
+checkSession();
+</script>
+</body>
+</html>
